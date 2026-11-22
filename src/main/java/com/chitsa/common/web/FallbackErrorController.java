@@ -1,5 +1,6 @@
 package com.chitsa.common.web;
 
+import com.chitsa.common.util.ApiProblems;
 import com.chitsa.common.util.ErrorConstant;
 import com.chitsa.security.util.SecurityConstant;
 import jakarta.servlet.RequestDispatcher;
@@ -8,7 +9,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.webmvc.error.ErrorController;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
-import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,7 +27,7 @@ public class FallbackErrorController implements ErrorController {
         logFailure(code, path, request.getAttribute(RequestDispatcher.ERROR_EXCEPTION));
         if (path.startsWith("/api/") || "/api".equals(path)) {
             return ResponseEntity.status(code)
-                    .body(ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(code), apiDetail(code)));
+                    .body(ApiProblems.of(HttpStatusCode.valueOf(code), apiDetail(code)));
         }
         var model = new ModelAndView(ErrorConstant.ERROR_VIEW);
         model.setStatus(HttpStatusCode.valueOf(code));

@@ -1,5 +1,6 @@
 package com.chitsa.common.exception;
 
+import com.chitsa.common.util.ApiProblems;
 import com.chitsa.common.util.ErrorConstant;
 import com.chitsa.common.util.PersistenceConstant;
 import com.chitsa.mediaresource.exception.ObjectStorageApiException;
@@ -77,6 +78,6 @@ public class GlobalExceptionHandler {
     }
 
     private static ProblemDetail problem(HttpStatus status, String detail) {
-        return ProblemDetail.forStatusAndDetail(status, detail);
+        return ApiProblems.of(status, detail);
     }
 }
