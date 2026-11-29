@@ -92,7 +92,7 @@ code { font-family: var(--mono); }
 .frame::before { top: -4px; left: -4px; border-top: 2px solid var(--fg); border-left: 2px solid var(--fg); }
 .frame::after { bottom: -4px; right: -4px; border-bottom: 2px solid var(--fg); border-right: 2px solid var(--fg); }
 
-/* Header is always the full column. Tools stay at the right; the picker wraps beneath on phones. */
+/* Header is always the full column. Tools stay at the right; the picker joins them on a wide row and wraps beneath on phones. */
 .topbar {
   display: flex;
   flex-wrap: wrap;
@@ -208,8 +208,8 @@ code { font-family: var(--mono); }
 [data-theme="dark"] .icon-sun { display: block; }
 [data-theme="dark"] .icon-moon { display: none; }
 
-/* Account picker: full width under the brand on phones */
-.picker { position: relative; flex: 1 1 100%; min-width: 0; order: 3; }
+/* Account picker: one width for every type, wide enough for "Credit card" plus the short id. */
+.picker { position: relative; flex: none; width: 13.5rem; max-width: 100%; order: 3; }
 .picker__btn { width: 100%; justify-content: space-between; text-align: left; }
 .picker__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ref {
@@ -460,11 +460,10 @@ code { font-family: var(--mono); }
   .sheet form { padding-bottom: 18px; }
 }
 
-/* App column is wide enough for brand, picker and tools on one row */
+/* Brand stays left. The account selector sits immediately left of theme and sign-out. */
 @media (min-width: 760px) {
   .brand { flex: 0 1 auto; }
-  .picker { flex: 1 1 220px; order: 2; }
+  .picker { order: 2; margin-left: auto; }
   .tools { order: 3; }
   .topbar:has(.picker) .tools { margin-left: 0; }
-  .picker__btn { min-width: 0; }
 }

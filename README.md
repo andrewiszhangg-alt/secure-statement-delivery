@@ -67,7 +67,7 @@ The pictures below are the deployment at [https://statement-delivery.duckdns.org
 
 A statement link is cached on the instance that signed it, keyed by the media row id. A delete drops that entry only after S3 accepts the delete. Another instance never serves a deleted row, because it loads the row from Postgres first.
 
-If an S3 delete fails, a row is written to `storage_deletions` and retried about once a minute. A growing table means objects are still in the bucket. Rows that reach 10 attempts stay in the table and are logged.
+If an S3 delete fails, a row is written to `storage_deletions` and retried about once an hour. A growing table means objects are still in the bucket. Rows that reach 10 attempts stay in the table and are logged.
 
 `/actuator/health/liveness` is open. Readiness, including the database, and `/actuator/metrics` require an admin session.
 

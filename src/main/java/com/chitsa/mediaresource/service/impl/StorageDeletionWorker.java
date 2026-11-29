@@ -21,7 +21,9 @@ public class StorageDeletionWorker {
     private final StorageDeletionService storageDeletionService;
     private final ObjectStorageStrategy objectStorageStrategy;
 
-    @Scheduled(fixedDelayString = "${app.storage.cleanup-delay-ms:60000}")
+    @Scheduled(
+            fixedDelayString = "${app.storage.cleanup-delay-ms:3600000}",
+            initialDelayString = "${app.storage.cleanup-delay-ms:3600000}")
     public void retry() {
         var due = repository.findByAttemptsLessThanOrderByCreateTimeAsc(
                 StorageDeletionService.MAX_ATTEMPTS, PageRequest.of(0, BATCH));

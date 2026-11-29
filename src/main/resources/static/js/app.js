@@ -20,15 +20,44 @@
     }
   } catch (e) { /* ignore */ }
 
-  // Toasts
+  // Toasts. A keyed toast is the only one of its kind. A repeat closes it and opens a new one
+  // so the entrance animation shows that this click copied something.
   var toasts = document.getElementById('toasts');
-  function toast(message, kind) {
+  var liveToasts = new Map();
+  var reopenTimer = null;
+  function toast(message, kind, key) {
     if (!toasts || !message) return;
+    if (!key) {
+      appendToast(message, kind);
+      return;
+    }
+    var visible = liveToasts.has(key);
+    removeToast(key);
+    clearTimeout(reopenTimer);
+    reopenTimer = setTimeout(function () {
+      reopenTimer = null;
+      appendToast(message, kind, key);
+    }, visible ? 80 : 0);
+  }
+
+  function appendToast(message, kind, key) {
     var el = document.createElement('div');
     el.className = 'toast' + (kind ? ' toast--' + kind : '');
     el.textContent = message;
     toasts.appendChild(el);
-    setTimeout(function () { el.remove(); }, 4500);
+    var timer = setTimeout(function () {
+      el.remove();
+      if (key) liveToasts.delete(key);
+    }, 4500);
+    if (key) liveToasts.set(key, { el: el, timer: timer });
+  }
+
+  function removeToast(key) {
+    var live = liveToasts.get(key);
+    if (!live) return;
+    clearTimeout(live.timer);
+    live.el.remove();
+    liveToasts.delete(key);
   }
 
   var flash = document.getElementById('flash');
@@ -140,24 +169,34 @@
     return ok ? Promise.resolve() : Promise.reject(new Error('Could not copy'));
   }
 
-  function onCopyId(button) {
-    if (button.dataset.copying === '1') return;
-    var value = button.getAttribute('data-copy');
+  // One confirmation for every account id and statement id. Each click closes it and
+  // opens a fresh one. A repeat of the same id does not write the clipboard again.
+  var COPY_KEY = 'id-copy';
+  var copiedValue = null;
+  var pendingCopies = new Set();
+  function copyId(value) {
     if (!value) return;
-    button.dataset.copying = '1';
+    if (copiedValue === value && (liveToasts.has(COPY_KEY) || reopenTimer)) {
+      toast('Copied', 'ok', COPY_KEY);
+      return;
+    }
+    if (pendingCopies.has(value)) return;
+    pendingCopies.add(value);
     copyText(value).then(function () {
-      toast('Copied', 'ok');
+      copiedValue = value;
+      toast('Copied', 'ok', COPY_KEY);
     }).catch(function () {
+      copiedValue = null;
       toast('Could not copy the id', 'error');
     }).finally(function () {
-      button.dataset.copying = '0';
+      pendingCopies.delete(value);
     });
   }
 
   document.addEventListener('click', function (event) {
     var idButton = event.target.closest('.id-cell[data-copy]');
     if (idButton) {
-      onCopyId(idButton);
+      copyId(idButton.getAttribute('data-copy'));
       return;
     }
     var button = event.target.closest('button[data-action="copy"]');
