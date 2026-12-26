@@ -1,11 +1,10 @@
 package com.chitsa.mediaresource.service.impl;
 
 import com.chitsa.mediaresource.exception.ObjectStorageApiException;
-import com.chitsa.mediaresource.repository.StorageDeletionRepository;
+import com.chitsa.mediaresource.service.StorageDeletionService;
 import com.chitsa.mediaresource.strategy.ObjectStorageStrategy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -17,7 +16,6 @@ public class StorageDeletionWorker {
 
     private static final int BATCH = 20;
 
-    private final StorageDeletionRepository repository;
     private final StorageDeletionService storageDeletionService;
     private final ObjectStorageStrategy objectStorageStrategy;
 
@@ -25,16 +23,15 @@ public class StorageDeletionWorker {
             fixedDelayString = "${app.storage.cleanup-delay-ms:3600000}",
             initialDelayString = "${app.storage.cleanup-delay-ms:3600000}")
     public void retry() {
-        var due = repository.findByAttemptsLessThanOrderByCreateTimeAsc(
-                StorageDeletionService.MAX_ATTEMPTS, PageRequest.of(0, BATCH));
+        var due = storageDeletionService.findDue(BATCH);
         for (var row : due) {
             try {
-                objectStorageStrategy.deleteObject(row.getContext(), row.getObjectKey());
-                storageDeletionService.complete(row.getContext(), row.getObjectKey());
+                objectStorageStrategy.deleteObject(row.context(), row.objectKey());
+                storageDeletionService.complete(row.context(), row.objectKey());
             } catch (ObjectStorageApiException ex) {
                 log.warn("Storage deletion retry failed context={} objectKey={}: {}",
-                        row.getContext(), row.getObjectKey(), ex.getMessage());
-                storageDeletionService.recordAttempt(row.getContext(), row.getObjectKey());
+                        row.context(), row.objectKey(), ex.getMessage());
+                storageDeletionService.recordAttempt(row.context(), row.objectKey());
             }
         }
     }

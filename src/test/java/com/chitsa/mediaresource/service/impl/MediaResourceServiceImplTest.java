@@ -9,6 +9,7 @@ import com.chitsa.mediaresource.exception.MediaResourceNotFoundException;
 import com.chitsa.mediaresource.exception.ObjectStorageApiException;
 import com.chitsa.mediaresource.mapper.MediaResourceMapper;
 import com.chitsa.mediaresource.repository.MediaResourceRepository;
+import com.chitsa.mediaresource.service.StorageDeletionService;
 import com.chitsa.mediaresource.signature.MediaSignatureRules;
 import com.chitsa.mediaresource.strategy.ObjectStorageStrategy;
 import com.chitsa.mediaresource.util.MediaResourceConstant;

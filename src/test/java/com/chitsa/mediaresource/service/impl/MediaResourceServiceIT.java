@@ -5,6 +5,7 @@ import com.chitsa.common.validator.RequestBeanValidator;
 import com.chitsa.mediaresource.config.MediaProperties;
 import com.chitsa.mediaresource.exception.MediaResourceNotFoundException;
 import com.chitsa.mediaresource.mapper.MediaResourceMapper;
+import com.chitsa.mediaresource.mapper.StorageDeletionMapper;
 import com.chitsa.mediaresource.signature.MediaSignatureRules;
 import com.chitsa.mediaresource.strategy.ObjectStorageStrategy;
 import com.chitsa.mediaresource.util.MediaResourceConstant;
@@ -41,7 +42,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         MediaResourceMapper.class,
         MediaResourceValidator.class,
         MediaSignatureRules.class,
-        StorageDeletionService.class,
+        StorageDeletionServiceImpl.class,
+        StorageDeletionMapper.class,
         MediaResourceServiceIT.TestBeans.class,
         FlywayAutoConfiguration.class
 })

@@ -3,12 +3,14 @@ package com.chitsa.mediaresource.service.impl;
 import com.chitsa.common.util.ValidationUtil;
 import com.chitsa.mediaresource.dto.MediaResourceRequestDto;
 import com.chitsa.mediaresource.dto.MediaResourceResponseDto;
+import com.chitsa.mediaresource.dto.StorageDeletionRequestDto;
 import com.chitsa.mediaresource.entity.MediaResource;
 import com.chitsa.mediaresource.exception.MediaResourceNotFoundException;
 import com.chitsa.mediaresource.exception.ObjectStorageApiException;
 import com.chitsa.mediaresource.mapper.MediaResourceMapper;
 import com.chitsa.mediaresource.repository.MediaResourceRepository;
 import com.chitsa.mediaresource.service.MediaResourceService;
+import com.chitsa.mediaresource.service.StorageDeletionService;
 import com.chitsa.mediaresource.strategy.ObjectStorageStrategy;
 import com.chitsa.mediaresource.util.MediaResourceConstant;
 import com.chitsa.mediaresource.validator.MediaResourceValidator;
@@ -86,7 +88,7 @@ public class MediaResourceServiceImpl implements MediaResourceService {
     /** Deletes the row, then the object after commit. With no transaction, the object is removed immediately. */
     private void deleteWithStorage(MediaResource mediaResource) {
         repository.delete(mediaResource);
-        storageDeletions.enqueue(mediaResource.getContext(), mediaResource.getObjectKey());
+        storageDeletions.enqueue(deletionRequest(mediaResource.getContext(), mediaResource.getObjectKey()));
         removeObjectAfterCommit(mediaResource.getId(), mediaResource.getContext(), mediaResource.getObjectKey());
         log.info("Deleted MediaResource id={} objectKey={}", mediaResource.getId(), mediaResource.getObjectKey());
     }
@@ -151,7 +153,7 @@ public class MediaResourceServiceImpl implements MediaResourceService {
             deleteStoredObject(null, context, objectKey);
         } catch (ObjectStorageApiException e) {
             orphaned(context, objectKey, e);
-            storageDeletions.enqueueInNewTransaction(context, objectKey);
+            storageDeletions.enqueueInNewTransaction(deletionRequest(context, objectKey));
         }
     }
 
@@ -165,6 +167,10 @@ public class MediaResourceServiceImpl implements MediaResourceService {
 
     private static void orphaned(String context, String objectKey, ObjectStorageApiException e) {
         log.error("Orphaned S3 object context={} objectKey={}: {}", context, objectKey, e.getMessage());
+    }
+
+    private static StorageDeletionRequestDto deletionRequest(String context, String objectKey) {
+        return new StorageDeletionRequestDto(context, objectKey);
     }
 
     private MediaResource findEntityById(UUID id) {

@@ -18,9 +18,10 @@ import com.chitsa.accounttype.service.impl.AccountTypeServiceImpl;
 import com.chitsa.common.validator.RequestBeanValidator;
 import com.chitsa.mediaresource.config.MediaProperties;
 import com.chitsa.mediaresource.mapper.MediaResourceMapper;
+import com.chitsa.mediaresource.mapper.StorageDeletionMapper;
 import com.chitsa.mediaresource.repository.MediaResourceRepository;
 import com.chitsa.mediaresource.service.impl.MediaResourceServiceImpl;
-import com.chitsa.mediaresource.service.impl.StorageDeletionService;
+import com.chitsa.mediaresource.service.impl.StorageDeletionServiceImpl;
 import com.chitsa.mediaresource.signature.MediaSignatureRules;
 import com.chitsa.mediaresource.strategy.ObjectStorageStrategy;
 import com.chitsa.mediaresource.validator.MediaResourceValidator;
@@ -75,7 +76,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         MediaResourceMapper.class,
         MediaResourceValidator.class,
         MediaSignatureRules.class,
-        StorageDeletionService.class,
+        StorageDeletionServiceImpl.class,
+        StorageDeletionMapper.class,
         AccountStatementServiceIT.TestBeans.class,
         FlywayAutoConfiguration.class
 })
